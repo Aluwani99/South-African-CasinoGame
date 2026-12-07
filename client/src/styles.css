@@ -123,6 +123,8 @@ button:focus-visible { outline: 3px solid var(--gold-bright); outline-offset: 3p
 .difficulty-card:hover::before { left: 140%; }
 .difficulty-card:hover { transform: translateY(-4px); border-color: rgba(255,215,106,.55); box-shadow: 0 12px 25px rgba(0,0,0,.2); }
 .difficulty-card.selected { border-color: var(--gold-bright); background: linear-gradient(145deg,rgba(0,119,73,.42),rgba(4,27,20,.85)); box-shadow: inset 0 0 0 1px rgba(255,215,106,.25),0 6px 18px rgba(0,0,0,.16),0 0 18px rgba(255,184,28,.08); }
+.difficulty-card.selected .difficulty-state { display: inline-flex; align-items: center; gap: 4px; width: max-content; padding: 4px 8px; border-radius: 999px; background: var(--gold-bright); color: var(--ink); font-weight: 800; }
+.difficulty-card.selected .difficulty-state::before { content: "✓"; font-size: 11px; line-height: 1; }
 .difficulty-card.selected::after { content: ""; position: absolute; inset: auto 13px 0; height: 2px; border-radius: 99px; background: linear-gradient(90deg,transparent,var(--gold-bright),transparent); animation: selection-glow 2.4s ease-in-out infinite; }
 .difficulty-level { color: var(--gold); font-size: 8px; font-weight: 800; letter-spacing: .14em; }
 .difficulty-card strong { font-family: Georgia,serif; font-size: 19px; font-weight: 500; }
@@ -775,6 +777,7 @@ button:focus-visible { outline: 3px solid var(--gold-bright); outline-offset: 3p
 }
 
 @media (max-width: 760px) {
+  body:has(.casino) { height: 100vh; height: 100dvh; min-height: 0; overflow: hidden; }
   .start-screen { gap: 15px; padding: 18px 14px 14px; }
   .lobby-header { gap: 8px; }
   .lobby-brand { gap: 9px; }
@@ -812,39 +815,67 @@ button:focus-visible { outline: 3px solid var(--gold-bright); outline-offset: 3p
   .player-count span { font-size: 8px; }
   .start-game-button { width: 100%; }
   .lobby-footer { font-size: 8px; }
-  .casino { gap: 12px; padding: 14px 10px 12px; }
-  .game-header { align-items: flex-start; flex-direction: column; gap: 10px; padding-bottom: 10px; }
-  .brand-mark { width: 44px; height: 44px; border-radius: 12px; }
-  .brand-copy h1 { font-size: 24px; }
-  .brand-eyebrow { font-size: 8px; }
-  .match-meta { justify-content: flex-start; flex-wrap: wrap; gap: 5px; }
-  .match-meta > span { padding: 6px 8px; font-size: 9px; }
-  .game-shell { grid-template-columns: minmax(0,1fr); gap: 10px; }
-  .player-rail { position: static; gap: 7px; padding: 9px; }
-  .rail-players { display: flex; gap: 7px; overflow-x: auto; padding-bottom: 2px; }
-  .rail-player { flex: 0 0 166px; grid-template-columns: 36px minmax(0,1fr) auto; gap: 2px 6px; padding: 7px; }
+  .casino {
+    height: 100vh; height: 100dvh; min-height: 0;
+    grid-template-rows: auto minmax(0,1fr); gap: 5px;
+    padding: 8px 8px calc(74px + env(safe-area-inset-bottom));
+    overflow: hidden;
+  }
+  .game-header { align-items: center; flex-direction: column; gap: 5px; min-height: 0; padding: 0 0 5px; }
+  .brand-mark { width: 36px; height: 36px; border-radius: 10px; font-size: 16px; }
+  .game-brand { gap: 9px; }
+  .brand-copy h1 { font-size: 20px; }
+  .brand-eyebrow { font-size: 7px; }
+  .match-meta { width: 100%; justify-content: flex-start; flex-wrap: nowrap; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+  .match-meta::-webkit-scrollbar { display: none; }
+  .match-meta > span { padding: 4px 6px; font-size: 8px; }
+  .help-button { min-height: 27px; padding: 0 8px; font-size: 9px; white-space: nowrap; }
+  .game-shell { grid-template-columns: minmax(0,1fr); grid-template-rows: auto minmax(0,1fr); align-items: stretch; gap: 5px; min-height: 0; }
+  .player-rail { position: static; gap: 4px; padding: 6px; }
+  .rail-heading span:first-child { font-size: 8px; }
+  .rail-players { display: flex; gap: 7px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
+  .rail-players::-webkit-scrollbar,.opponent-seats::-webkit-scrollbar,.hand::-webkit-scrollbar { display: none; }
+  .rail-player { flex: 0 0 calc((100% - 7px) / 2); grid-template-columns: 34px minmax(0,1fr) auto; gap: 2px 5px; padding: 5px; }
   .rail-player .player-avatar { width: 34px; height: 34px; }
   .rail-player-copy strong { font-size: 10px; }
   .rail-player-copy span { font-size: 9px; }
   .rail-stats { font-size: 7px; }
   .rail-footer { display: none; }
-  .game-stage { grid-template-rows: auto minmax(190px,1fr) auto auto; gap: 9px; }
-  .opponent-row { flex-direction: column; align-items: stretch; gap: 7px; min-height: 0; padding: 6px 0 8px; }
-  .opponent-seats { justify-content: flex-start; gap: 7px; overflow-x: auto; }
-  .opponent-seat { flex: 0 0 min(78vw, 250px); grid-template-columns: minmax(0,1fr); gap: 3px 6px; padding: 6px 8px; }
-  .opponent-identity .player-avatar { width: 32px; height: 32px; }
-  .opponent-seat .opponent-hand .card + .card { margin-left: -25px; }
-  .opponent-seat .card.mini { width: 30px; height: 44px; }
+  .player-rail .last-move { min-height: 30px; max-height: 46px; padding: 4px 6px; font-size: 8px; overflow: hidden; }
+  .player-rail .last-move.empty { justify-content: flex-start; }
+  .player-rail .recent-moves { grid-template-columns: auto minmax(0,1fr); align-items: center; gap: 6px; }
+  .player-rail .move-feed-heading { font-size: 7px; white-space: nowrap; }
+  .player-rail .last-move-entry { flex-direction: row; align-items: center; gap: 4px; min-height: 0; padding: 0; border-top: 0; }
+  .player-rail .last-move-copy { grid-template-columns: auto minmax(0,1fr); align-items: center; gap: 4px; }
+  .player-rail .last-move-label { font-size: 7px; white-space: nowrap; }
+  .player-rail .last-move-played { grid-template-columns: auto auto; gap: 1px; font-size: 7px; }
+  .player-rail .last-move-played .card.mini,
+  .player-rail .last-move-cards .card.mini { width: 18px; height: 27px; }
+  .player-rail .last-move-played .card.mini .rank,
+  .player-rail .last-move-cards .card.mini .rank { font-size: 7px; }
+  .player-rail .last-move-played .card.mini .suit,
+  .player-rail .last-move-cards .card.mini .suit { font-size: 8px; }
+  .game-stage { grid-template-rows: auto minmax(0,1fr) auto auto; gap: 5px; min-height: 0; }
+  .opponent-row { flex-direction: row; align-items: center; gap: 5px; min-height: 0; padding: 4px 0; }
+  .opponent-seats { flex: 1; min-width: 0; justify-content: flex-start; gap: 5px; overflow-x: auto; scrollbar-width: none; }
+  .opponent-seat { flex: 0 0 min(68vw, 220px); grid-template-columns: minmax(0,1fr) auto; grid-template-rows: auto; align-items: center; gap: 3px 5px; padding: 4px 6px; }
+  .opponent-identity { grid-column: 1; grid-row: 1; gap: 5px; }
+  .opponent-identity .player-avatar { width: 28px; height: 28px; }
+  .opponent-seat .opponent-hand { grid-column: 2; grid-row: 1; align-items: center; min-height: 34px; }
+  .opponent-seat .opponent-hand .card + .card { margin-left: -18px; }
+  .opponent-seat .card.mini { width: 25px; height: 36px; }
   .opponent-seat .capture-pile { width: 44px; height: 54px; }
-  .opponent-row > .deck { align-self: flex-end; }
+  .deck { flex: none; gap: 4px; font-size: 8px; }
+  .deck .card.mini { width: 27px; height: 38px; }
+  .opponent-row > .deck { align-self: auto; }
   .last-move { max-height: 190px; padding: 6px 8px; font-size: 10px; }
   .last-move-entry { gap: 5px; }
   .last-move-cards .card.mini { width: 24px; height: 36px; }
   .last-move-cards .card.mini .rank { font-size: 9px; }
   .last-move-cards .card.mini .suit { font-size: 10px; }
-  .table-layout { min-height: 250px; border-width: 8px; border-radius: 18px; }
+  .table-layout { height: 100%; min-height: 0; border-width: 7px; border-radius: 14px; }
   .table-center-mark small { font-size: 5px; }
-  .table-cards-area { padding: 74px 8px; gap: 8px; }
+  .table-cards-area { padding: 36px 6px; gap: 6px; }
   .table-pile-corner { max-width: calc(50% - 14px); gap: 4px; padding: 4px 5px; border-radius: 9px; }
   .corner-player-0,.corner-player-3 { bottom: 6px; }
   .corner-player-1,.corner-player-2 { top: 6px; }
@@ -857,17 +888,23 @@ button:focus-visible { outline: 3px solid var(--gold-bright); outline-offset: 3p
   .table-pile-corner .card.mini { width: 27px; height: 37px; }
   .table-pile-corner .card.mini .rank { font-size: 9px; }
   .table-pile-corner .card.mini .suit { font-size: 10px; }
-  .player-row { grid-template-columns: minmax(0,1fr); grid-template-rows: auto auto; align-items: start; gap: 9px; min-height: 0; }
+  .player-row { grid-template-columns: minmax(0,1fr); grid-template-rows: auto; align-items: start; gap: 0; min-height: 0; padding-top: 4px; }
   .hand-area { grid-column: 1; grid-row: 1; min-width: 0; }
-  .turn-status { align-self: start; }
-  .hand { width: 100%; justify-content: flex-start; overflow-x: auto; padding: 10px 6px 5px; }
-  .hand .card { flex: 0 0 48px; width: 48px; height: 70px; }
-  .hand .card + .card { margin-left: -14px; }
-  .move-hint { min-height: 30px; font-size: 10px; }
+  .hand-area { justify-items: stretch; gap: 2px; }
+  .turn-status { align-self: center; }
+  .turn-status .player-avatar { width: 28px; height: 28px; }
+  .hand { height: 64px; min-height: 0; width: 100%; align-items: center; justify-content: flex-start; overflow-x: auto; padding: 0 4px; scrollbar-width: none; }
+  .hand .card { flex: 0 0 43px; width: 43px; height: 62px; padding: 6px 2px; }
+  .hand .card .rank { font-size: 14px; }
+  .hand .card .suit { font-size: 15px; }
+  .hand .card + .card { margin-left: -13px; }
+  .move-hint { min-height: 0; max-height: 18px; margin: 0; overflow: hidden; font-size: 8px; line-height: 1.2; }
+  .game-tools { gap: 5px; }
+  .tool-button { padding: 3px 8px; font-size: 8px; }
   .action-panel { grid-column: 1 / -1; grid-row: 2; justify-self: stretch; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 6px; }
   .action-panel { left: 8px; right: 8px; bottom: max(6px,env(safe-area-inset-bottom)); width: auto; transform: none; gap: 5px; padding: 6px; border-radius: 14px; }
-  .action { min-height: 48px; padding: 4px 2px; }
-  .action strong { font-size: 9px; }
+  .action { min-height: 44px; padding: 4px 2px; }
+  .action strong { font-size: 8px; }
   .action small { font-size: 7px; }
   .capture-pile { width: 44px; height: 54px; }
   .zone-label { text-align: center; font-size: 8px; }
@@ -875,8 +912,8 @@ button:focus-visible { outline: 3px solid var(--gold-bright); outline-offset: 3p
   .card.back.mini { width: 34px; height: 48px; }
   .build { min-width: 104px; min-height: 100px; padding: 7px 6px; }
   .build-tag { font-size: 8px; }
-  .game-log { height: 36px; font-size: 9px; }
-  .game-log li { height: 12px; }
+  .game-log { height: 18px; font-size: 7px; line-height: 1; }
+  .game-log li { height: 9px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 }
 
 @media (max-width: 420px) {
@@ -895,8 +932,39 @@ button:focus-visible { outline: 3px solid var(--gold-bright); outline-offset: 3p
   .last-move-played .card.mini { width: 24px; height: 36px; }
   .last-move-played .card.mini .rank { font-size: 9px; }
   .last-move-played .card.mini .suit { font-size: 10px; }
-  .hand .card { flex-basis: 44px; width: 44px; height: 66px; }
+  .hand .card { flex-basis: 43px; width: 43px; height: 62px; }
   .hand .card + .card { margin-left: -13px; }
+}
+
+@media (max-width: 760px) and (max-height: 700px) {
+  .casino { gap: 3px; padding-top: 5px; padding-bottom: calc(68px + env(safe-area-inset-bottom)); }
+  .game-header { gap: 3px; padding-bottom: 3px; }
+  .brand-mark { width: 30px; height: 30px; }
+  .brand-copy h1 { font-size: 18px; }
+  .match-meta > span { padding: 3px 5px; font-size: 7px; }
+  .help-button { min-height: 24px; font-size: 8px; }
+  .game-shell { gap: 3px; }
+  .player-rail { gap: 3px; padding: 4px; }
+  .rail-heading { display: none; }
+  .rail-player { flex-basis: calc((100% - 12px) / 2); grid-template-columns: 30px minmax(0,1fr) auto; padding: 3px; }
+  .rail-player .player-avatar { width: 28px; height: 28px; }
+  .player-rail .last-move { min-height: 25px; max-height: 32px; padding: 3px 5px; }
+  .game-stage { gap: 3px; }
+  .opponent-row { gap: 3px; padding: 2px 0; }
+  .opponent-seat { flex-basis: min(66vw, 200px); padding: 3px 4px; }
+  .opponent-identity .player-avatar { width: 24px; height: 24px; }
+  .opponent-seat .card.mini { width: 22px; height: 32px; }
+  .deck .card.mini { width: 22px; height: 32px; }
+  .table-layout { border-width: 5px; }
+  .table-cards-area { padding: 24px 4px; gap: 4px; }
+  .player-row { padding-top: 2px; }
+  .hand-area { gap: 1px; }
+  .hand { height: 58px; }
+  .hand .card { flex-basis: 40px; width: 40px; height: 56px; padding: 4px 2px; }
+  .move-hint { display: none; }
+  .game-log { height: 12px; }
+  .game-log li { height: 6px; }
+  .tool-button { padding: 2px 6px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
