@@ -13,6 +13,10 @@ function runBots(s) {
   while (s.phase === 'playing' && s.turn !== 0) botTurn(s, s.turn, s.difficulty);
 }
 
+app.get('/api/health', (_req, res) => {
+  res.json({ status: 'ok' });
+});
+
 const find = (req, res) => {
   const s = games.get(req.params.id);
   if (!s) res.status(404).json({ error: 'Game not found.' });

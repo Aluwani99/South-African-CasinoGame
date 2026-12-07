@@ -8,6 +8,16 @@ npm run dev:client     # http://localhost:5173  (proxies /api to the server)
 npm test --prefix server   # bot-vs-bot self test
 ```
 
+## Deploy
+
+The client is deployed to GitHub Pages, while the Express API runs as a Render web service.
+
+1. In Render, create a Blueprint from this repository and deploy `render.yaml`. The API URL is `https://south-african-casinogame-aluwani99-api.onrender.com`.
+2. In GitHub, open **Settings → Pages** and set the source to **GitHub Actions**.
+3. The workflow deploys the client on pushes to `main`. If Pages was enabled after the first workflow run, rerun **Deploy to GitHub Pages** from the Actions tab.
+
+The live client is served from `/South-African-CasinoGame/` and calls the Render API. Render's free service may sleep when idle, so the first game request can take a little longer. Games are held in memory and will be lost if the API restarts.
+
 ## Structure
 - server/src/engine.js  – 40-card, 2–4-player South African rules, deal phases, captures, builds and scoring
 - server/src/bot.js     – opponent AI with four selectable difficulty levels
