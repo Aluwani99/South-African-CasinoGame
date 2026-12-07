@@ -613,6 +613,11 @@ export default function App() {
 
       <section className="table-layout" aria-label="Table layout">
         <div className="table-sheen" />
+        <div className={`table-center-mark ${game.table.length ? '' : 'empty'}`} aria-hidden="true">
+          <span>♠ · ♥</span>
+          <strong>CASINO</strong>
+          <small>SOUTH AFRICAN CARD TABLE</small>
+        </div>
         <div className="table-capture-corners" aria-label="Players' captured cards">
           {game.scores.map((_, player) => (
             <div className={`table-pile-corner corner-player-${player}`} key={player}>

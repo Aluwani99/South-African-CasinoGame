@@ -87,20 +87,23 @@ button:focus-visible { outline: 3px solid var(--gold-bright); outline-offset: 3p
 .lobby-feature-row { display: flex; flex-wrap: wrap; gap: 7px 16px; color: rgba(245,239,227,.6); font-size: 9px; text-transform: uppercase; letter-spacing: .07em; }
 .lobby-feature-row span { display: flex; align-items: center; gap: 6px; }
 .lobby-feature-row i { width: 6px; height: 6px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 7px rgba(255,215,106,.4); }
-.lobby-art { position: relative; height: 100%; min-height: 220px; overflow: hidden; }
+.lobby-art { position: relative; height: 100%; min-height: 220px; overflow: hidden; perspective: 900px; }
 .lobby-art::before,.lobby-art::after { position: absolute; z-index: 0; color: var(--gold-bright); font-family: Georgia,serif; pointer-events: none; text-shadow: 0 0 18px rgba(255,215,106,.22); }
 .lobby-art::before { content: "♠"; top: 8%; right: 12%; font-size: 22px; opacity: .38; animation: suit-drift 7s ease-in-out infinite; }
 .lobby-art::after { content: "♦"; left: 10%; bottom: 8%; color: #e65d54; font-size: 18px; opacity: .5; animation: suit-drift 8s 1s ease-in-out infinite reverse; }
 .art-glow { position: absolute; width: 220px; height: 180px; top: 20px; left: 18%; border-radius: 50%; background: rgba(255,184,28,.12); filter: blur(35px); animation: glow-pulse 5s ease-in-out infinite alternate; }
-.art-card { position: absolute; top: 36px; width: 105px; height: 145px; display: grid; align-content: space-between; padding: 12px; border: 1px solid rgba(255,255,255,.72); border-radius: 12px; box-shadow: 0 16px 35px rgba(0,0,0,.3); font-family: Georgia,serif; font-size: 27px; transition: box-shadow .25s ease; }
-.art-card-back { left: 26%; transform: rotate(-15deg); place-items: center; background: repeating-linear-gradient(45deg,#5f1724 0 5px,#7d2631 5px 10px); color: var(--gold-bright); font-size: 52px; animation: card-float-back 5s ease-in-out infinite; }
-.art-card-front { left: 48%; transform: rotate(10deg); background: linear-gradient(145deg,#fffdf7,#e9e1d1); color: var(--red); animation: card-float-front 5.5s .35s ease-in-out infinite; }
+.art-card { position: absolute; top: 36px; width: 105px; height: 145px; display: grid; align-content: space-between; padding: 12px; overflow: hidden; border: 1px solid rgba(255,255,255,.72); border-radius: 12px; box-shadow: 0 16px 35px rgba(0,0,0,.3); font-family: Georgia,serif; font-size: 27px; transform-style: preserve-3d; transition: box-shadow .25s ease; }
+.art-card-back { left: 26%; transform: rotate(-15deg); place-items: center; background: repeating-linear-gradient(45deg,#5f1724 0 5px,#7d2631 5px 10px); color: var(--gold-bright); font-size: 52px; animation: card-float-back 4.5s ease-in-out infinite; }
+.art-card-front { left: 48%; transform: rotate(10deg); background: linear-gradient(145deg,#fffdf7,#e9e1d1); color: var(--red); animation: card-float-front 4.8s .25s ease-in-out infinite; }
+.art-card-front::after { content: ""; position: absolute; z-index: 1; inset: -20% auto -20% -80%; width: 45%; transform: rotate(18deg); background: linear-gradient(90deg,transparent,rgba(255,255,255,.62),transparent); animation: card-glint 5s 1.4s ease-in-out infinite; pointer-events: none; }
+.art-card-front strong,.art-card-front span,.art-card-front small { position: relative; z-index: 2; }
 .art-card-front strong { font-size: 30px; }
 .art-card-front span { justify-self: center; font-size: 50px; }
 .art-card-front small { justify-self: end; transform: rotate(180deg); }
-.art-chip { position: absolute; right: 12%; bottom: 20px; width: 68px; height: 68px; display: grid; place-content: center; border: 5px dashed rgba(255,215,106,.7); border-radius: 50%; background: var(--sa-green); color: var(--cream); text-align: center; font-family: Georgia,serif; font-size: 17px; font-weight: 800; box-shadow: 0 8px 18px rgba(0,0,0,.3); transform: rotate(12deg); animation: chip-bob 4.5s ease-in-out infinite; }
+.art-chip { position: absolute; right: 12%; bottom: 20px; width: 68px; height: 68px; display: grid; place-content: center; border: 5px dashed rgba(255,215,106,.7); border-radius: 50%; background: var(--sa-green); color: var(--cream); text-align: center; font-family: Georgia,serif; font-size: 17px; font-weight: 800; box-shadow: 0 8px 18px rgba(0,0,0,.3); transform: rotate(12deg); animation: chip-bob 3.8s ease-in-out infinite; }
 .art-chip span { font-family: "Segoe UI",sans-serif; font-size: 7px; letter-spacing: .12em; }
 .career-track { position: relative; display: grid; gap: 9px; padding: 15px 18px; overflow: hidden; border: 1px solid rgba(255,215,106,.17); border-radius: 15px; background: linear-gradient(105deg,rgba(3,24,18,.82),rgba(8,45,33,.68)); box-shadow: 0 8px 26px rgba(0,0,0,.12); animation: lobby-enter .7s .16s cubic-bezier(.2,.7,.25,1) both; }
+.career-track::before { content: ""; position: absolute; z-index: 0; inset: 0 auto 0 -40%; width: 28%; transform: skewX(-18deg); background: linear-gradient(90deg,transparent,rgba(255,215,106,.07),transparent); animation: reward-sweep 7s 1.5s ease-in-out infinite; pointer-events: none; }
 .career-track::after { content: "✦"; position: absolute; right: 22%; top: -25px; color: rgba(255,215,106,.08); font-size: 100px; transform: rotate(12deg); pointer-events: none; }
 .career-track-copy { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
 .career-track-copy > div { display: grid; gap: 4px; }
@@ -163,6 +166,10 @@ button:focus-visible { outline: 3px solid var(--gold-bright); outline-offset: 3p
   from { background-position: 0 0; }
   to { background-position: 180% 0; }
 }
+@keyframes reward-sweep {
+  0%,35% { left: -40%; }
+  75%,100% { left: 140%; }
+}
 @keyframes mark-glow {
   0%,100% { box-shadow: inset 0 0 18px rgba(255,184,28,.08), 0 0 0 rgba(255,184,28,0); }
   50% { box-shadow: inset 0 0 22px rgba(255,184,28,.17), 0 0 18px rgba(255,184,28,.12); }
@@ -171,21 +178,25 @@ button:focus-visible { outline: 3px solid var(--gold-bright); outline-offset: 3p
   0%,72%,100% { text-shadow: 0 0 0 rgba(255,215,106,0); }
   84% { text-shadow: 0 0 24px rgba(255,215,106,.28); }
 }
+@keyframes card-glint {
+  0%,32% { left: -80%; }
+  66%,100% { left: 145%; }
+}
 @keyframes card-float-back {
-  0%,100% { transform: translateY(0) rotate(-15deg); }
-  50% { transform: translateY(-8px) rotate(-12deg); }
+  0%,100% { transform: translate3d(0,0,0) rotate(-15deg) rotateY(0); }
+  50% { transform: translate3d(-5px,-13px,0) rotate(-8deg) rotateY(-8deg); }
 }
 @keyframes card-float-front {
-  0%,100% { transform: translateY(0) rotate(10deg); }
-  50% { transform: translateY(7px) rotate(13deg); }
+  0%,100% { transform: translate3d(0,0,0) rotate(10deg) rotateY(0); }
+  50% { transform: translate3d(4px,11px,0) rotate(16deg) rotateY(7deg); }
 }
 @keyframes chip-bob {
   0%,100% { transform: translateY(0) rotate(12deg); }
-  50% { transform: translateY(-6px) rotate(16deg); }
+  50% { transform: translateY(-10px) rotate(26deg); }
 }
 @keyframes suit-drift {
   0%,100% { transform: translate3d(0,0,0) rotate(0); }
-  50% { transform: translate3d(7px,-10px,0) rotate(12deg); }
+  50% { transform: translate3d(14px,-17px,0) rotate(24deg); }
 }
 @keyframes glow-pulse {
   from { opacity: .55; transform: scale(.92); }
@@ -198,6 +209,22 @@ button:focus-visible { outline: 3px solid var(--gold-bright); outline-offset: 3p
 @keyframes footer-suit {
   0%,100% { transform: translateY(0); }
   50% { transform: translateY(-3px); }
+}
+@keyframes table-breathe {
+  0%,100% { box-shadow: inset 0 0 0 1px rgba(255,235,184,.25), inset 0 0 56px rgba(0,0,0,.26), 0 12px 0 #392315, 0 22px 42px rgba(0,0,0,.36); }
+  50% { box-shadow: inset 0 0 0 1px rgba(255,235,184,.34), inset 0 0 64px rgba(0,0,0,.22), 0 12px 0 #392315, 0 24px 46px rgba(0,0,0,.4); }
+}
+@keyframes table-light-sweep {
+  0%,20% { background-position: -130% 0; }
+  75%,100% { background-position: 130% 0; }
+}
+@keyframes card-land {
+  from { opacity: 0; translate: 0 -12px; scale: .88; filter: blur(2px); }
+  to { opacity: 1; translate: 0 0; scale: 1; filter: blur(0); }
+}
+@keyframes card-deal {
+  from { opacity: 0; translate: 0 14px; scale: .9; }
+  to { opacity: 1; translate: 0 0; scale: 1; }
 }
 
 .casino {
@@ -447,13 +474,27 @@ button:focus-visible { outline: 3px solid var(--gold-bright); outline-offset: 3p
 .pile-action-hint { color: var(--gold-bright); font-size: 8px; text-align: center; white-space: nowrap; }
 
 .table-layout {
-  position: relative; min-height: 285px; display: flex; align-items: stretch;
-  justify-content: center; overflow: hidden; border-radius: 24px;
-  border: 1px solid rgba(255,215,106,.34);
+  position: relative; min-height: 305px; display: flex; align-items: stretch;
+  justify-content: center; overflow: hidden; border-radius: 30px;
+  border: 12px solid transparent;
   background:
-    repeating-radial-gradient(circle at 30% 20%, rgba(255,255,255,.022) 0 1px, transparent 1px 6px),
-    linear-gradient(145deg, #148758, #075738);
-  box-shadow: inset 0 0 70px rgba(0,0,0,.25), 0 18px 45px rgba(0,0,0,.2), 0 0 0 5px rgba(255,255,255,.018);
+    radial-gradient(ellipse at 50% 42%, rgba(35,145,92,.34), transparent 67%) padding-box,
+    repeating-linear-gradient(45deg, rgba(255,255,255,.022) 0 1px, transparent 1px 6px) padding-box,
+    linear-gradient(145deg, #148758, #075738 62%, #06472f) padding-box,
+    repeating-linear-gradient(2deg, rgba(255,229,182,.08) 0 1px, transparent 1px 7px) border-box,
+    linear-gradient(140deg, #e3bd78, #704323 18%, #b07b48 35%, #3b2619 51%, #a56f3c 72%, #e0b56d) border-box;
+  box-shadow: inset 0 0 0 1px rgba(255,235,184,.25), inset 0 0 56px rgba(0,0,0,.26), 0 12px 0 #392315, 0 22px 42px rgba(0,0,0,.36);
+  animation: table-breathe 7s ease-in-out infinite;
+}
+.table-layout::before {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  inset: 12px;
+  border: 1px solid rgba(255,215,106,.2);
+  border-radius: 50%;
+  box-shadow: inset 0 0 24px rgba(0,0,0,.1), 0 0 16px rgba(255,215,106,.035);
+  pointer-events: none;
 }
 .table-cards-area {
   position: relative; z-index: 1; display: flex; flex: 1; flex-wrap: wrap; align-content: center; align-items: center;
@@ -463,7 +504,7 @@ button:focus-visible { outline: 3px solid var(--gold-bright); outline-offset: 3p
 .table-pile-corner {
   position: absolute; display: flex; align-items: center; gap: 6px; max-width: 45%;
   padding: 5px 8px; border: 1px solid rgba(255,215,106,.2); border-radius: 12px;
-  background: rgba(5,35,25,.76); box-shadow: 0 5px 14px rgba(0,0,0,.18);
+  background: linear-gradient(145deg,rgba(12,48,35,.96),rgba(3,22,17,.92)); box-shadow: inset 0 1px rgba(255,255,255,.06), 0 7px 16px rgba(0,0,0,.25);
   pointer-events: auto;
 }
 .corner-player-0 { left: 12px; bottom: 12px; }
@@ -495,8 +536,16 @@ button:focus-visible { outline: 3px solid var(--gold-bright); outline-offset: 3p
 }
 .table-sheen {
   position: absolute; inset: 0; pointer-events: none;
-  background: linear-gradient(120deg, transparent 20%, rgba(255,255,255,.025) 45%, transparent 70%);
+  z-index: 0;
+  background: linear-gradient(120deg, transparent 20%, rgba(255,255,255,.06) 45%, transparent 70%);
+  background-size: 220% 100%;
+  animation: table-light-sweep 10s ease-in-out infinite;
 }
+.table-center-mark { position: absolute; z-index: 0; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: rgba(255,239,197,.15); font-family: Georgia,serif; text-align: center; text-shadow: 0 2px 6px rgba(0,0,0,.12); pointer-events: none; }
+.table-center-mark.empty { display: none; }
+.table-center-mark span { font-size: 20px; letter-spacing: .5em; }
+.table-center-mark strong { font-size: clamp(20px,3vw,34px); font-weight: 500; letter-spacing: .24em; }
+.table-center-mark small { font-family: "Segoe UI",sans-serif; font-size: 7px; letter-spacing: .28em; }
 .empty-layout { color: rgba(245,239,227,.4); font-family: Georgia, serif; font-style: italic; z-index: 1; }
 
 .card {
@@ -506,6 +555,20 @@ button:focus-visible { outline: 3px solid var(--gold-bright); outline-offset: 3p
   box-shadow: 0 8px 16px rgba(0,0,0,.16); cursor: pointer; transition: transform .14s ease, box-shadow .14s ease;
   font-family: Georgia, serif; font-weight: 700;
 }
+.table-cards-area > .card,.table-cards-area > .build { animation: card-land 420ms cubic-bezier(.16,1,.3,1) both; }
+.hand > .card { animation: card-deal 480ms cubic-bezier(.16,1,.3,1) both; }
+.hand > .card:nth-child(2) { animation-delay: 35ms; }
+.hand > .card:nth-child(3) { animation-delay: 70ms; }
+.hand > .card:nth-child(4) { animation-delay: 105ms; }
+.hand > .card:nth-child(5) { animation-delay: 140ms; }
+.hand > .card:nth-child(6) { animation-delay: 175ms; }
+.hand > .card:nth-child(7) { animation-delay: 210ms; }
+.hand > .card:nth-child(8) { animation-delay: 245ms; }
+.hand > .card:nth-child(9) { animation-delay: 280ms; }
+.hand > .card:nth-child(10) { animation-delay: 315ms; }
+.opponent-hand > .card { animation: card-deal 420ms cubic-bezier(.16,1,.3,1) both; }
+.opponent-hand > .card:nth-child(2) { animation-delay: 70ms; }
+.opponent-hand > .card:nth-child(3) { animation-delay: 140ms; }
 .card.red { color: var(--red); }
 .card .rank { align-self: end; font-size: 21px; line-height: 1; }
 .card .suit { align-self: start; font-size: 22px; line-height: 1; }
@@ -691,7 +754,8 @@ button:focus-visible { outline: 3px solid var(--gold-bright); outline-offset: 3p
   .last-move-cards .card.mini { width: 24px; height: 36px; }
   .last-move-cards .card.mini .rank { font-size: 9px; }
   .last-move-cards .card.mini .suit { font-size: 10px; }
-  .table-layout { min-height: 250px; border-radius: 18px; }
+  .table-layout { min-height: 250px; border-width: 8px; border-radius: 18px; }
+  .table-center-mark small { font-size: 5px; }
   .table-cards-area { padding: 74px 8px; gap: 8px; }
   .table-pile-corner { max-width: calc(50% - 14px); gap: 4px; padding: 4px 5px; border-radius: 9px; }
   .corner-player-0,.corner-player-3 { bottom: 6px; }
@@ -748,6 +812,12 @@ button:focus-visible { outline: 3px solid var(--gold-bright); outline-offset: 3p
   .start-screen *,
   .start-screen::before,
   .start-screen::after,
+  .career-track::before,
+  .art-card-front::after,
+  .table-layout,
+  .table-layout::before,
+  .table-sheen,
+  .table-cards-area > .build,
   .card {
     animation: none !important;
     transition: none !important;
