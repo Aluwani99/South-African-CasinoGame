@@ -3,6 +3,8 @@ import { api } from './api.js';
 
 const SUIT = { S: '♠', H: '♥', D: '♦', C: '♣' };
 const playerName = (player) => (player === 0 ? 'You' : `Bot ${player}`);
+const moveKey = (game, move) =>
+  `${game.id}:${game.round}:${move.player}:${move.playedCard?.id ?? ''}:${(move.cards ?? []).map((card) => card.id).join('-')}`;
 const CAREER_STORAGE_KEY = 'south-african-casino.career-progress';
 const DIFFICULTIES = [
   { id: 'easy', title: 'Easy', note: 'Relaxed play · learn the table' },
@@ -296,6 +298,7 @@ function TableItem({ item, selected, onClick }) {
 
 export default function App() {
   const [game, setGame] = useState(null);
+  const [captureEvents, setCaptureEvents] = useState([]);
   const [playerCount, setPlayerCount] = useState(2);
   const [difficulty, setDifficulty] = useState('easy');
   const [careerProgress, setCareerProgress] = useState(readCareerProgress);
@@ -341,6 +344,14 @@ export default function App() {
     setError('');
     try {
       const nextGame = await action();
+      const previousMoves = game?.recentMoves ?? (game?.lastMove ? [game.lastMove] : []);
+      const previousMoveKeys = new Set(previousMoves.map((move) => moveKey(game, move)));
+      const nextMoves = nextGame.recentMoves ?? (nextGame.lastMove ? [nextGame.lastMove] : []);
+      setCaptureEvents(
+        nextMoves
+          .filter((move) => move.player > 0 && move.type === 'capture' && !previousMoveKeys.has(moveKey(nextGame, move)))
+          .map((move) => ({ ...move, key: moveKey(nextGame, move) })),
+      );
       updateCareerProgress(nextGame, isUndo);
       setGame(nextGame);
       setHandId(null);
@@ -481,8 +492,13 @@ export default function App() {
   }
 
   const myTurn = game.phase === 'playing' && game.turn === 0;
+  const latestMoveKey = game.lastMove ? moveKey(game, game.lastMove) : null;
+  const captureEventKeys = new Set(captureEvents.map((event) => event.key));
   const recentMoves = (game.recentMoves ?? (game.lastMove ? [game.lastMove] : []))
-    .slice(-1)
+    .filter((move) => {
+      const key = moveKey(game, move);
+      return key === latestMoveKey || captureEventKeys.has(key);
+    })
     .reverse();
   return (
     <main className="casino">
@@ -631,22 +647,41 @@ export default function App() {
           <small>SOUTH AFRICAN CARD TABLE</small>
         </div>
         <div className="table-capture-corners" aria-label="Players' captured cards">
-          {game.scores.map((_, player) => (
-            <div className={`table-pile-corner corner-player-${player}`} key={player}>
-              <div className="corner-player-label">
-                <PlayerAvatar player={player} compact />
-                <span>Player {player + 1}{player === 0 ? ' · You' : ''}</span>
+          {game.scores.map((_, player) => {
+            const captureEvent = captureEvents.find((event) => event.player === player);
+            const captureKey = captureEvent?.key ?? player;
+            return (
+              <div className={`table-pile-corner corner-player-${player} ${captureEvent ? 'capture-event' : ''}`} key={captureKey}>
+                <div className="corner-player-label">
+                  <PlayerAvatar player={player} compact />
+                  <span>Player {player + 1}{player === 0 ? ' · You' : ''}</span>
+                </div>
+                <CapturePile
+                  title="Captured"
+                  cards={game.capturedPile[player]}
+                  count={game.capturedCount[player]}
+                  opponent={player !== 0}
+                  selected={tableIds.includes(`pile-${player}`)}
+                  onClick={myTurn && player !== 0 ? () => toggleTable(`pile-${player}`) : undefined}
+                />
+                {captureEvent && (
+                  <div className="capture-feedback" key={captureKey} aria-hidden="true">
+                    <strong>{playerName(player)} captured</strong>
+                    <div className="capture-feedback-cards">
+                      {captureEvent.playedCard && <Card card={captureEvent.playedCard} mini staticCard />}
+                      <span className="capture-feedback-arrow">→</span>
+                      {captureEvent.cards.slice(0, 3).map((card) => (
+                        <Card key={card.id} card={card} mini staticCard />
+                      ))}
+                      {captureEvent.cards.length > 3 && (
+                        <span className="more-cards">+{captureEvent.cards.length - 3}</span>
+                      )}
+                    </div>
+                  </div>
+                )}
               </div>
-              <CapturePile
-                title="Captured"
-                cards={game.capturedPile[player]}
-                count={game.capturedCount[player]}
-                opponent={player !== 0}
-                selected={tableIds.includes(`pile-${player}`)}
-                onClick={myTurn && player !== 0 ? () => toggleTable(`pile-${player}`) : undefined}
-              />
-            </div>
-          ))}
+            );
+          })}
         </div>
         <div className="table-cards-area">
           {game.table.length === 0 ? (
