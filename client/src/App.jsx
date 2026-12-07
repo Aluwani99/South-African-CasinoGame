@@ -356,18 +356,24 @@ export default function App() {
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [showHints, setShowHints] = useState(true);
+  const [showGameMenu, setShowGameMenu] = useState(false);
+  const [showExitConfirm, setShowExitConfirm] = useState(false);
+  const [roomCodeCopied, setRoomCodeCopied] = useState(false);
   const [showRules, setShowRules] = useState(false);
   const [rulesStep, setRulesStep] = useState(0);
   const [localHandoffOpen, setLocalHandoffOpen] = useState(false);
 
   useEffect(() => {
-    if (!showRules) return undefined;
+    if (!showRules && !showGameMenu && !showExitConfirm) return undefined;
     const closeOnEscape = (event) => {
-      if (event.key === 'Escape') setShowRules(false);
+      if (event.key !== 'Escape') return;
+      if (showExitConfirm) setShowExitConfirm(false);
+      else if (showGameMenu) setShowGameMenu(false);
+      else setShowRules(false);
     };
     window.addEventListener('keydown', closeOnEscape);
     return () => window.removeEventListener('keydown', closeOnEscape);
-  }, [showRules]);
+  }, [showRules, showGameMenu, showExitConfirm]);
 
   useEffect(() => {
     if (game?.id) {
@@ -562,11 +568,27 @@ export default function App() {
       setGame(null);
       setCaptureEvents([]);
       setLocalHandoffOpen(false);
+      setShowGameMenu(false);
+      setShowExitConfirm(false);
     } catch (sessionError) {
       setError(sessionError.message);
     } finally {
       setBusy(false);
     }
+  };
+
+  const quitGame = async () => {
+    setShowExitConfirm(false);
+    setShowGameMenu(false);
+    if (game.mode === 'online') {
+      await leaveOnlineSession();
+      return;
+    }
+    setGame(null);
+    setCaptureEvents([]);
+    setHandId(null);
+    setTableIds([]);
+    setError('');
   };
 
   const dropToAction = (event, type) => {
@@ -888,9 +910,18 @@ export default function App() {
           }}>
             <span aria-hidden="true">?</span> How to play
           </button>
-          {game.mode === 'online' && (
-            <button type="button" className="help-button" disabled={busy} onClick={leaveOnlineSession}>Leave game</button>
-          )}
+          <button
+            type="button"
+            className="help-button menu-trigger"
+            aria-haspopup="dialog"
+            aria-expanded={showGameMenu}
+            onClick={() => {
+              setRoomCodeCopied(false);
+              setShowGameMenu(true);
+            }}
+          >
+            <span aria-hidden="true">☰</span> Menu
+          </button>
         </div>
       </header>
 
@@ -1170,6 +1201,128 @@ export default function App() {
       </ol>
         </div>
       </div>
+
+      {showGameMenu && (
+        <div
+          className="game-menu-overlay"
+          role="presentation"
+          onClick={(event) => {
+            if (event.target === event.currentTarget) setShowGameMenu(false);
+          }}
+        >
+          <section className="game-menu-dialog" role="dialog" aria-modal="true" aria-labelledby="game-menu-title">
+            <header className="game-menu-header">
+              <div>
+                <span className="section-kicker">At the table</span>
+                <h2 id="game-menu-title">Game menu</h2>
+              </div>
+              <button
+                type="button"
+                className="rules-close"
+                aria-label="Close game menu"
+                autoFocus
+                onClick={() => setShowGameMenu(false)}
+              >
+                ×
+              </button>
+            </header>
+            <div className="game-menu-actions">
+              <button
+                type="button"
+                className="game-menu-action"
+                onClick={() => {
+                  setHandId(null);
+                  setTableIds([]);
+                  setShowGameMenu(false);
+                }}
+              >
+                Clear card selection
+              </button>
+              {game.canUndo && (
+                <button
+                  type="button"
+                  className="game-menu-action"
+                  disabled={busy}
+                  onClick={() => {
+                    setShowGameMenu(false);
+                    run(() => api.undo(game.id), true, { handoff: game.mode === 'local' });
+                  }}
+                >
+                  Undo last turn
+                </button>
+              )}
+              {game.mode === 'online' && game.roomCode && (
+                <button
+                  type="button"
+                  className="game-menu-action"
+                  onClick={async () => {
+                    try {
+                      await navigator.clipboard.writeText(game.roomCode);
+                      setRoomCodeCopied(true);
+                      setError('');
+                    } catch {
+                      setRoomCodeCopied(false);
+                      setError('Could not copy the room code. Select and copy it manually.');
+                    }
+                  }}
+                >
+                  {roomCodeCopied ? 'Room code copied' : `Copy room code · ${game.roomCode}`}
+                </button>
+              )}
+              <button
+                type="button"
+                className="game-menu-action"
+                onClick={() => {
+                  setShowGameMenu(false);
+                  setRulesStep(0);
+                  setShowRules(true);
+                }}
+              >
+                How to play
+              </button>
+            </div>
+            <fieldset className="game-settings">
+              <legend>Settings</legend>
+              <label>
+                <input type="checkbox" checked={showHints} onChange={(event) => setShowHints(event.target.checked)} />
+                <span>Show move hints</span>
+              </label>
+            </fieldset>
+            <div className="game-menu-footer">
+              <button type="button" className="game-menu-quit" onClick={() => setShowExitConfirm(true)}>
+                Exit game
+              </button>
+            </div>
+          </section>
+        </div>
+      )}
+
+      {showExitConfirm && (
+        <div
+          className="game-exit-overlay"
+          role="presentation"
+          onClick={(event) => {
+            if (event.target === event.currentTarget) setShowExitConfirm(false);
+          }}
+        >
+          <section className="game-exit-dialog" role="alertdialog" aria-modal="true" aria-labelledby="exit-game-title">
+            <span className="section-kicker">Leave the table?</span>
+            <h2 id="exit-game-title">Exit this game?</h2>
+            <p>Your current game progress will be lost when you return to the lobby.</p>
+            {game.mode === 'online' && (
+              <p className="online-exit-warning">This will also end the online match for the other players.</p>
+            )}
+            <div className="game-exit-actions">
+              <button type="button" className="online-secondary" onClick={() => setShowExitConfirm(false)}>
+                Keep playing
+              </button>
+              <button type="button" className="game-menu-quit" disabled={busy} onClick={quitGame}>
+                Quit to lobby
+              </button>
+            </div>
+          </section>
+        </div>
+      )}
 
       {showRules && (
         <div

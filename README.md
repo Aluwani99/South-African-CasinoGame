@@ -41,6 +41,7 @@ GET/POST /api/online/sessions/:id/... -> token-authenticated status, moves, next
 - Pass-and-play games for 2–4 people sharing one device, with a privacy handoff between turns
 - Online games through private invite-code rooms or public matchmaking; online sessions are in-memory
 - A paginated rules walkthrough when a game starts
+- In-game menu for move-hint settings, rules, selection clearing, undo, room-code copying, and safely quitting to the lobby
 - Two players: two 10-card deals; three players: 13 cards each plus one starting layout card; four players: 10 cards each
 - Captures, drifting, builds and opponent capture-pile cards
 - Captures automatically collect remaining loose table cards matching the played card's value and transfer matching exposed opponent pile tops
