@@ -361,6 +361,9 @@ button:focus-visible { outline: 3px solid var(--gold-bright); outline-offset: 3p
 }
 .help-button:hover { transform: translateY(-2px); background: rgba(255,184,28,.22); }
 .help-button > span { display: grid; width: 16px; height: 16px; place-items: center; border: 1px solid currentColor; border-radius: 50%; }
+.menu-trigger { border-color: var(--gold-bright); background: var(--gold); color: var(--ink); }
+.menu-trigger:hover { background: var(--gold-bright); }
+.menu-trigger > span { width: 18px; height: 18px; border: 0; border-radius: 4px; background: rgba(16,30,25,.1); font-size: 13px; }
 .game-shell {
   display: grid;
   grid-template-columns: minmax(185px, 225px) minmax(0, 1fr);

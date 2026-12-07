@@ -904,12 +904,6 @@ export default function App() {
                 ? '13 cards'
                 : '10 cards'}</span>
           <span>First to {game.winScore}</span>
-          <button type="button" className="help-button" onClick={() => {
-            setRulesStep(0);
-            setShowRules(true);
-          }}>
-            <span aria-hidden="true">?</span> How to play
-          </button>
           <button
             type="button"
             className="help-button menu-trigger"
@@ -921,6 +915,12 @@ export default function App() {
             }}
           >
             <span aria-hidden="true">☰</span> Menu
+          </button>
+          <button type="button" className="help-button" onClick={() => {
+            setRulesStep(0);
+            setShowRules(true);
+          }}>
+            <span aria-hidden="true">?</span> How to play
           </button>
         </div>
       </header>
