@@ -5,7 +5,8 @@ const SUITS = ['S', 'H', 'D', 'C'];
 const RANKS = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10'];
 const WIN_SCORE = 21;
 export const DIFFICULTIES = ['easy', 'middle', 'hard', 'hardest'];
-const playerName = (player) => (player === 0 ? 'You' : `Bot ${player}`);
+const playerName = (state, player) =>
+  state.playerNames?.[player] ?? (player === 0 ? 'You' : `Bot ${player}`);
 
 export const cardValue = (card) => (card.rank === 'A' ? 1 : Number(card.rank));
 export const itemValue = (item) => (item.type === 'build' ? item.value : cardValue(item.card));
@@ -38,16 +39,30 @@ function canPartition(values, target) {
   return false;
 }
 
-export function newGame(playerCount = 2, difficulty = 'middle') {
+export function newGame(playerCount = 2, difficulty = 'middle', options = {}) {
   if (!Number.isInteger(playerCount) || playerCount < 2 || playerCount > 4) {
     throw new Error('Choose a game with 2, 3, or 4 players.');
   }
   if (!DIFFICULTIES.includes(difficulty)) {
     throw new Error('Choose Easy, Middle, Hard, or Hardest difficulty.');
   }
+  const mode = options.mode ?? 'bot';
+  if (!['bot', 'local', 'online'].includes(mode)) {
+    throw new Error('Choose bot, local, or online play.');
+  }
+  const playerNames = Array.from({ length: playerCount }, (_, player) => {
+    const fallback = mode === 'bot'
+      ? player === 0 ? 'You' : `Bot ${player}`
+      : `Player ${player + 1}`;
+    const suppliedName = options.playerNames?.[player];
+    if (typeof suppliedName !== 'string') return fallback;
+    return suppliedName.replace(/[\u0000-\u001f\u007f]/g, '').trim().slice(0, 20) || fallback;
+  });
   const state = {
     id: randomUUID(),
     playerCount,
+    mode,
+    playerNames,
     difficulty,
     round: 1,
     scores: Array(playerCount).fill(0),
@@ -74,9 +89,10 @@ export function startRound(state) {
   state.phase = 'playing';
   state.turn = state.roundStarter ?? 0;
   state.dealPhase = state.playerCount === 2 ? 'firstTen' : state.playerCount === 3 ? 'singleThirteen' : 'singleTen';
-  state.log.push(
-    `Round ${state.round} started. ${state.turn === 0 ? 'You play' : `${playerName(state.turn)} plays`} first.`,
-  );
+  const starter = state.turn === 0 && state.mode === 'bot'
+    ? 'You play'
+    : `${playerName(state, state.turn)} plays`;
+  state.log.push(`Round ${state.round} started. ${starter} first.`);
   deal(state);
 }
 
@@ -162,7 +178,7 @@ function addMatchingTableCardsToBuild(state, build) {
   return tableItems.map((item) => item.card);
 }
 
-function describeBuildAdditions(tableCards, pileReturn) {
+function describeBuildAdditions(state, tableCards, pileReturn) {
   const additions = [];
   if (tableCards.length) {
     additions.push(`matching ${tableCards.map(label).join(', ')} from the table`);
@@ -170,8 +186,8 @@ function describeBuildAdditions(tableCards, pileReturn) {
   if (pileReturn.cards.length) {
     const owners = [...new Set(pileReturn.pileItems.map((item) => item.player))];
     const source = owners.length === 1
-      ? `${playerName(owners[0])}'s capture pile`
-      : `${owners.slice(0, -1).map(playerName).join(', ')} and ${playerName(owners.at(-1))}'s capture piles`;
+      ? `${playerName(state, owners[0])}'s capture pile`
+      : `${owners.slice(0, -1).map((player) => playerName(state, player)).join(', ')} and ${playerName(state, owners.at(-1))}'s capture piles`;
     additions.push(`${pileReturn.cards.map(label).join(', ')} returned from ${source}`);
   }
   return additions.length ? ` Added ${additions.join(' and ')} to the build.` : '';
@@ -334,7 +350,7 @@ export function applyMove(state, player, move) {
   const err = validate(state, player, move);
   if (err) throw new Error(err);
 
-  const who = playerName(player);
+  const who = playerName(state, player);
   const hand = state.hands[player];
   const cardIndex = hand.findIndex((card) => card.id === move.cardId);
   const [card] = hand.splice(cardIndex, 1);
@@ -377,11 +393,11 @@ export function applyMove(state, player, move) {
     state.lastCapture = player;
     const pileOwners = [...new Set(items.filter((item) => item.type === 'pile').map((item) => item.player))];
     const pileSource = pileOwners.length
-      ? ` from ${pileOwners.map((owner) => playerName(owner)).join(' and ')}'s capture pile${pileOwners.length > 1 ? 's' : ''}`
+      ? ` from ${pileOwners.map((owner) => playerName(state, owner)).join(' and ')}'s capture pile${pileOwners.length > 1 ? 's' : ''}`
       : '';
     const automaticPileOwners = [...new Set(automaticPileItems.map((item) => item.player))];
     const automaticSource = automaticPileOwners.length
-      ? ` from ${automaticPileOwners.map((owner) => playerName(owner)).join(' and ')}'s capture pile${automaticPileOwners.length > 1 ? 's' : ''}`
+      ? ` from ${automaticPileOwners.map((owner) => playerName(state, owner)).join(' and ')}'s capture pile${automaticPileOwners.length > 1 ? 's' : ''}`
       : '';
     const automaticTableText = automaticTableCards.length
       ? ` and automatically took ${automaticTableCards.map(label).join(', ')} from the table`
@@ -423,7 +439,7 @@ export function applyMove(state, player, move) {
       state.table.push(build);
       const tableCards = addMatchingTableCardsToBuild(state, build);
       const pileReturn = returnMatchingPileCardsToBuild(state, player, build);
-      const additions = describeBuildAdditions(tableCards, pileReturn);
+      const additions = describeBuildAdditions(state, tableCards, pileReturn);
       const text = `${who} topped ${label(item.card)} with ${label(card)}, making a build of ${build.value}.${additions}`;
       state.log.push(text);
       lastMove = { player, type: 'top', text, cards: [...build.cards] };
@@ -435,7 +451,7 @@ export function applyMove(state, player, move) {
     buildItem.owner = player;
     const tableCards = addMatchingTableCardsToBuild(state, buildItem);
     const pileReturn = returnMatchingPileCardsToBuild(state, player, buildItem);
-    const additions = describeBuildAdditions(tableCards, pileReturn);
+    const additions = describeBuildAdditions(state, tableCards, pileReturn);
     const text = `${who} took over the opponent's build: ${previousValue} + ${label(card)} = ${buildItem.value}.${additions}`;
     state.log.push(text);
     lastMove = { player, type: 'takeover', text, cards: [...buildItem.cards] };
@@ -452,7 +468,7 @@ export function applyMove(state, player, move) {
     const tableCards = addMatchingTableCardsToBuild(state, buildItem);
     const pileReturn = returnMatchingPileCardsToBuild(state, player, buildItem);
     const addedText = addedCards.length ? ` with ${addedCards.map(label).join(', ')}` : '';
-    const additions = describeBuildAdditions(tableCards, pileReturn);
+    const additions = describeBuildAdditions(state, tableCards, pileReturn);
     const text = `${who} augmented the build of ${buildItem.value}${addedText}.${additions}`;
     state.log.push(text);
     lastMove = { player, type: 'build', text, cards: [card, ...addedCards, ...tableCards, ...pileReturn.cards] };
@@ -472,7 +488,7 @@ export function applyMove(state, player, move) {
     state.table.push(build);
     const tableCards = addMatchingTableCardsToBuild(state, build);
     const pileReturn = returnMatchingPileCardsToBuild(state, player, build);
-    const additions = describeBuildAdditions(tableCards, pileReturn);
+    const additions = describeBuildAdditions(state, tableCards, pileReturn);
     const text = `${who} built ${total}.${additions}`;
     state.log.push(text);
     lastMove = { player, type: 'build', text, cards: [...build.cards] };
@@ -543,7 +559,7 @@ function endRound(state) {
   const highestScore = Math.max(...state.scores);
   const tiedLeaders = state.scores.filter((score) => score === highestScore).length;
   state.phase = highestScore >= WIN_SCORE && tiedLeaders === 1 ? 'gameOver' : 'roundOver';
-  state.log.push(`Round over. ${points.map((score, player) => `${playerName(player)} +${score}`).join(', ')}.`);
+  state.log.push(`Round over. ${points.map((score, player) => `${playerName(state, player)} +${score}`).join(', ')}.`);
 }
 
 export function legalMoves(state, player) {
@@ -569,18 +585,24 @@ export function legalMoves(state, player) {
   return moves;
 }
 
-export function publicState(state) {
+export function publicState(state, viewerPlayer = 0) {
+  if (!Number.isInteger(viewerPlayer) || viewerPlayer < 0 || viewerPlayer >= state.playerCount) {
+    throw new Error('Choose a valid player perspective.');
+  }
   return {
     id: state.id,
     phase: state.phase,
     turn: state.turn,
     round: state.round,
     playerCount: state.playerCount,
+    mode: state.mode ?? 'bot',
+    viewerPlayer,
+    playerNames: state.playerNames ?? Array.from({ length: state.playerCount }, (_, player) => playerName(state, player)),
     difficulty: state.difficulty,
     scores: state.scores,
     table: state.table,
-    hand: state.hands[0],
-    opponentCounts: state.hands.map((hand, player) => (player === 0 ? 0 : hand.length)),
+    hand: state.hands[viewerPlayer],
+    opponentCounts: state.hands.map((hand, player) => (player === viewerPlayer ? 0 : hand.length)),
     deckCount: state.deck.length,
     capturedPile: state.captured.map((pile) => pile.slice(0, 12)),
     capturedCount: state.captured.map((pile) => pile.length),
@@ -588,7 +610,7 @@ export function publicState(state) {
     summary: state.summary,
     lastMove: state.lastMove,
     recentMoves: state.moveHistory.slice(-8),
-    canUndo: Boolean(state.undoState),
+    canUndo: state.mode !== 'online' && Boolean(state.undoState),
     log: state.log.slice(-12),
     winScore: WIN_SCORE,
   };

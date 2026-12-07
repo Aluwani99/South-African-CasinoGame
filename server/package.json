@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "node --watch src/index.js",
     "start": "node src/index.js",
-    "test": "node src/selftest.js"
+    "test": "node src/selftest.js && node src/api-selftest.js"
   },
   "dependencies": {
     "cors": "^2.8.5",

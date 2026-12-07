@@ -117,6 +117,13 @@ button:focus-visible { outline: 3px solid var(--gold-bright); outline-offset: 3p
 .lobby-section-heading { display: flex; align-items: end; justify-content: space-between; gap: 12px; }
 .lobby-section-heading h2 { margin: 3px 0 0; font-family: Georgia,serif; font-size: 23px; font-weight: 500; }
 .lock-note { color: rgba(245,239,227,.48); font-size: 10px; }
+.play-mode-picker { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 10px; }
+.play-mode-card { display: grid; align-content: start; gap: 7px; min-height: 84px; padding: 12px; border: 1px solid rgba(255,215,106,.18); border-radius: 14px; background: linear-gradient(145deg,rgba(13,59,43,.62),rgba(4,27,20,.76)); color: var(--cream); text-align: left; cursor: pointer; transition: border-color .2s ease, transform .2s ease, background .2s ease, box-shadow .2s ease; }
+.play-mode-card:hover { transform: translateY(-2px); border-color: rgba(255,215,106,.55); }
+.play-mode-card.selected { border-color: var(--gold-bright); background: linear-gradient(145deg,rgba(0,119,73,.42),rgba(4,27,20,.85)); box-shadow: inset 0 0 0 1px rgba(255,215,106,.2),0 0 18px rgba(255,184,28,.08); }
+.play-mode-card strong { font-family: Georgia,serif; font-size: 16px; font-weight: 500; }
+.play-mode-card span { color: rgba(245,239,227,.56); font-size: 10px; }
+.play-mode-card small { color: var(--gold-bright); font-size: 9px; font-weight: 800; text-transform: uppercase; }
 .difficulty-picker { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 10px; }
 .difficulty-card { position: relative; display: grid; align-content: start; gap: 7px; min-height: 118px; padding: 13px; overflow: hidden; border: 1px solid rgba(255,215,106,.18); border-radius: 14px; background: linear-gradient(145deg,rgba(13,59,43,.62),rgba(4,27,20,.76)); color: var(--cream); text-align: left; cursor: pointer; transition: border-color .2s ease, transform .2s ease, background .2s ease, box-shadow .2s ease; }
 .difficulty-card::before { content: ""; position: absolute; inset: -60% auto -60% -80%; width: 48%; transform: rotate(18deg); background: linear-gradient(90deg,transparent,rgba(255,255,255,.08),transparent); transition: left .55s ease; pointer-events: none; }
@@ -141,6 +148,16 @@ button:focus-visible { outline: 3px solid var(--gold-bright); outline-offset: 3p
 .player-count span { color: rgba(245,239,227,.55); font-size: 9px; }
 .player-count.selected { border-color: var(--gold-bright); background: rgba(217,182,111,.13); box-shadow: 0 0 0 1px rgba(217,182,111,.14); }
 .primary { display: inline-flex; align-items: center; justify-content: center; gap: 14px; border: 1px solid var(--gold-bright); border-radius: 999px; background: var(--gold); color: var(--ink); min-height: 46px; padding: 0 24px; font-weight: 800; box-shadow: 0 12px 30px rgba(0,0,0,.18); cursor: pointer; }
+.online-entry { display: grid; gap: 8px; width: min(100%,520px); }
+.online-name-field { display: grid; gap: 5px; color: rgba(245,239,227,.7); font-size: 10px; }
+.online-name-field input,.room-join-row input { min-width: 0; min-height: 40px; padding: 0 12px; border: 1px solid rgba(217,182,111,.3); border-radius: 10px; outline: none; background: rgba(8,30,23,.72); color: var(--cream); font: inherit; }
+.online-name-field input:focus,.room-join-row input:focus { border-color: var(--gold-bright); box-shadow: 0 0 0 2px rgba(255,215,106,.14); }
+.online-entry-actions,.room-join-row { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 7px; }
+.online-entry .primary,.online-secondary { min-height: 40px; padding: 0 12px; border-radius: 10px; font-size: 10px; }
+.online-secondary { border: 1px solid rgba(255,215,106,.3); background: rgba(8,30,23,.62); color: var(--cream); font-weight: 700; cursor: pointer; }
+.online-secondary:hover:not(:disabled) { border-color: var(--gold-bright); background: rgba(217,182,111,.12); }
+.online-secondary:disabled { opacity: .42; cursor: not-allowed; }
+.room-join-row input { width: 100%; }
 .start-game-button:hover:not(:disabled) { transform: translateY(-3px); background: var(--gold-bright); box-shadow: 0 15px 32px rgba(255,184,28,.2); }
 .start-game-button:active:not(:disabled) { transform: translateY(-1px) scale(.99); }
 .primary:disabled, .action:disabled { opacity: .42; cursor: not-allowed; }
@@ -151,6 +168,20 @@ button:focus-visible { outline: 3px solid var(--gold-bright); outline-offset: 3p
 .lobby-footer span { color: var(--gold); animation: footer-suit 3.2s ease-in-out infinite; }
 .lobby-footer span:last-child { animation-delay: 1.6s; }
 .error { color: #ffaaa6; }
+.online-wait-screen,.handoff-screen { align-content: center; }
+.online-wait-card,.handoff-card { width: min(600px,100%); justify-self: center; padding: clamp(20px,5vw,36px); border: 1px solid rgba(255,215,106,.28); border-radius: 20px; background: linear-gradient(145deg,rgba(13,59,43,.85),rgba(4,27,20,.94)); box-shadow: 0 24px 70px rgba(0,0,0,.3); text-align: center; animation: lobby-enter .5s ease both; }
+.online-wait-card h1,.handoff-card h1 { margin: 8px 0; font-family: Georgia,serif; font-size: clamp(26px,5vw,40px); font-weight: 500; }
+.online-wait-card > p,.handoff-card p { color: rgba(245,239,227,.68); font-size: 13px; line-height: 1.5; }
+.invite-code-panel { display: grid; justify-items: center; gap: 8px; margin: 20px 0; padding: 18px; border: 1px solid rgba(255,215,106,.25); border-radius: 14px; background: rgba(0,0,0,.16); }
+.invite-code-panel > span { color: rgba(245,239,227,.62); font-size: 10px; text-transform: uppercase; letter-spacing: .12em; }
+.invite-code-panel strong { color: var(--gold-bright); font-family: Georgia,serif; font-size: clamp(30px,8vw,44px); letter-spacing: .18em; }
+.waiting-player-list { display: grid; gap: 8px; margin: 20px 0; text-align: left; }
+.waiting-player { display: flex; justify-content: space-between; gap: 12px; padding: 12px; border: 1px solid rgba(255,255,255,.1); border-radius: 10px; color: rgba(245,239,227,.48); font-size: 11px; }
+.waiting-player.joined { border-color: rgba(255,215,106,.24); color: var(--cream); }
+.waiting-player strong { color: var(--gold-bright); }
+.handoff-avatar { display: flex; justify-content: center; margin: 20px 0 8px; }
+.handoff-avatar .player-avatar { width: 64px; height: 64px; }
+.handoff-card .primary { margin-top: 12px; }
 
 @keyframes lobby-enter {
   from { opacity: 0; transform: translateY(16px); }
@@ -715,14 +746,14 @@ button:focus-visible { outline: 3px solid var(--gold-bright); outline-offset: 3p
 .rules-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
 .rules-header h2 { margin: 4px 0 0; color: var(--cream); font-family: Georgia,serif; font-size: clamp(24px,5vw,34px); font-weight: 500; }
 .rules-close { width: 36px; height: 36px; flex: none; border: 1px solid rgba(255,215,106,.35); border-radius: 50%; background: rgba(255,255,255,.04); color: var(--cream); font-size: 24px; cursor: pointer; }
-.rules-intro { margin: 16px 0; color: rgba(245,239,227,.76); font-size: 13px; line-height: 1.55; }
-.rules-moves { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; counter-reset: rules; }
-.rules-moves li { position: relative; display: grid; gap: 4px; padding: 11px 42px 11px 13px; border: 1px solid rgba(255,215,106,.14); border-radius: 12px; background: rgba(0,0,0,.14); counter-increment: rules; }
-.rules-moves li::before { content: "0" counter(rules); position: absolute; top: 12px; right: 13px; color: rgba(255,215,106,.55); font-size: 9px; font-weight: 800; letter-spacing: .12em; }
-.rules-moves strong { color: var(--gold-bright); font-size: 12px; }
-.rules-moves span { color: rgba(245,239,227,.68); font-size: 11px; line-height: 1.45; }
-.rules-footer { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-top: 16px; }
-.rules-footer > span { color: rgba(245,239,227,.56); font-size: 10px; }
+.rules-progress { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: 6px; margin: 18px 0; }
+.rules-progress span { height: 4px; border-radius: 999px; background: rgba(255,255,255,.12); }
+.rules-progress span.complete { background: var(--gold-bright); box-shadow: 0 0 10px rgba(255,215,106,.25); }
+.rules-step-text { min-height: 105px; margin: 0; padding: 18px; border: 1px solid rgba(255,215,106,.14); border-radius: 12px; background: rgba(0,0,0,.14); color: rgba(245,239,227,.78); font-size: 14px; line-height: 1.65; }
+.rules-footer { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px; margin-top: 18px; }
+.rules-footer > span { color: rgba(245,239,227,.56); font-size: 10px; text-align: center; }
+.rules-footer .online-secondary { justify-self: start; min-width: 90px; }
+.rules-footer .primary { justify-self: end; min-width: 120px; }
 .rules-footer .primary { min-height: 40px; padding: 0 17px; font-size: 11px; }
 .summary {
   position: fixed; z-index: 10; left: 50%; top: 50%; transform: translate(-50%, -50%);
@@ -805,17 +836,17 @@ button:focus-visible { outline: 3px solid var(--gold-bright); outline-offset: 3p
 
 @media (max-width: 760px) {
   body:has(.casino) { height: 100vh; height: 100dvh; min-height: 0; overflow: hidden; }
-  .start-screen { gap: 15px; padding: 18px 14px 14px; }
+  .start-screen { gap: 11px; padding: 14px 14px 12px; }
   .lobby-header { gap: 8px; }
   .lobby-brand { gap: 9px; }
   .lobby-brand .start-mark { width: 40px; height: 40px; border-radius: 12px; font-size: 18px; }
   .lobby-kicker { font-size: 7px; }
   .lobby-brand strong { font-size: 13px; }
   .career-pill { gap: 5px; padding: 7px 9px; font-size: 9px; }
-  .lobby-hero { grid-template-columns: 1fr; min-height: 190px; }
-  .lobby-copy { padding: 22px 18px; padding-right: 88px; }
+  .lobby-hero { grid-template-columns: 1fr; min-height: 156px; }
+  .lobby-copy { padding: 15px 18px; padding-right: 88px; }
   .lobby-copy h1 { font-size: clamp(36px, 9vw, 48px); }
-  .intro { margin: 10px 0 15px; font-size: 11px; }
+  .intro { margin: 7px 0 10px; font-size: 11px; }
   .lobby-feature-row { gap: 6px 10px; font-size: 7px; }
   .lobby-art { position: absolute; top: 0; right: -14px; width: 140px; min-height: 178px; opacity: .68; }
   .art-card { top: 34px; width: 72px; height: 103px; padding: 8px; font-size: 18px; }
@@ -824,24 +855,36 @@ button:focus-visible { outline: 3px solid var(--gold-bright); outline-offset: 3p
   .art-card-back { font-size: 37px; }
   .art-chip { right: 3%; bottom: 13px; width: 48px; height: 48px; border-width: 3px; font-size: 12px; }
   .art-chip span { font-size: 5px; }
-  .career-track { gap: 7px; padding: 12px; }
+  .career-track { display: none; }
   .career-track-copy strong { font-size: 10px; }
   .career-count { font-size: 14px; }
   .career-footnote { font-size: 8px; line-height: 1.35; }
   .lobby-section-heading h2 { font-size: 20px; }
   .lock-note { font-size: 8px; text-align: right; }
+  .play-mode-picker { gap: 6px; }
+  .play-mode-card { gap: 5px; min-height: 92px; padding: 8px; }
+  .play-mode-card strong { font-size: 12px; }
+  .play-mode-card span { font-size: 8px; line-height: 1.3; }
+  .play-mode-card small { font-size: 7px; }
   .difficulty-picker { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 7px; }
-  .difficulty-card { min-height: 108px; gap: 5px; padding: 10px; }
+  .difficulty-card { min-height: 90px; gap: 5px; padding: 9px; }
   .difficulty-card strong { font-size: 17px; }
   .difficulty-note { font-size: 8px; }
   .difficulty-state { font-size: 7px; }
   .lobby-bottom-row { flex-direction: column; align-items: stretch; gap: 12px; }
+  .online-entry { width: 100%; }
+  .online-entry-actions,.room-join-row { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .online-entry .primary,.online-secondary { min-height: 38px; padding: 0 8px; font-size: 9px; }
   .player-count-picker { gap: 6px; }
   .player-count { flex: 1; min-width: 0; padding: 8px 7px; }
   .player-count strong { font-size: 11px; }
   .player-count span { font-size: 8px; }
   .start-game-button { width: 100%; }
   .lobby-footer { font-size: 8px; }
+  .rules-dialog { max-height: 86dvh; padding: 18px; }
+  .rules-step-text { min-height: 115px; padding: 14px; font-size: 12px; }
+  .rules-footer { gap: 7px; }
+  .rules-footer .online-secondary,.rules-footer .primary { min-width: 88px; padding: 0 9px; }
   .casino {
     height: 100vh; height: 100dvh; min-height: 0;
     grid-template-rows: auto minmax(0,1fr); gap: 5px;
@@ -951,7 +994,14 @@ button:focus-visible { outline: 3px solid var(--gold-bright); outline-offset: 3p
 @media (max-width: 420px) {
   .lobby-copy { padding-right: 76px; }
   .lobby-copy h1 { font-size: clamp(30px, 8.6vw, 36px); }
+  .lobby-feature-row,.intro { display: none; }
   .career-pill { padding: 7px; }
+  .play-mode-card { min-height: 82px; padding: 7px; }
+  .play-mode-card strong { font-size: 11px; }
+  .difficulty-card { min-height: 72px; gap: 4px; padding: 7px; }
+  .difficulty-card strong { font-size: 15px; }
+  .difficulty-note { display: none; }
+  .online-entry-actions,.room-join-row { gap: 5px; }
   .career-pill .career-star { display: none; }
   .career-track-copy { align-items: flex-start; }
   .career-track-copy strong { max-width: 185px; line-height: 1.3; }
