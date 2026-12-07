@@ -548,6 +548,39 @@ export default function App() {
               );
             })}
           </div>
+          <section className={`last-move ${recentMoves.length ? '' : 'empty'}`} aria-live="polite">
+            {recentMoves.length ? (
+              <div className="recent-moves">
+                <div className="move-feed-heading">Last move</div>
+                {recentMoves.map((move, index) => (
+                  <div className="last-move-entry" key={`${move.player}-${move.text}-${index}`}>
+                    <div className="last-move-copy">
+                      <span className="last-move-label">{playerName(move.player)}</span>
+                      <span>{move.text}</span>
+                    </div>
+                    {move.playedCard && (
+                      <div className="last-move-played">
+                        <span>Played</span>
+                        <Card card={move.playedCard} mini staticCard />
+                      </div>
+                    )}
+                    {move.type === 'capture' && move.cards.length > 0 && (
+                      <div className="last-move-cards" aria-label="Cards taken from the table or opponent piles">
+                        {move.cards.slice(0, 6).map((card) => (
+                          <Card key={card.id} card={card} mini staticCard />
+                        ))}
+                        {move.cards.length > 6 && (
+                          <span className="more-cards">+{move.cards.length - 6}</span>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <span className="last-move-placeholder">The last move will appear here.</span>
+            )}
+          </section>
           <div className="rail-footer">
             <span className="south-africa-dot" />
             <span>South Africa · First to {game.winScore}</span>
@@ -555,40 +588,6 @@ export default function App() {
         </aside>
 
         <div className="game-stage">
-      <section className={`last-move ${recentMoves.length ? '' : 'empty'}`} aria-live="polite">
-        {recentMoves.length ? (
-          <div className="recent-moves">
-            <div className="move-feed-heading">Last move</div>
-            {recentMoves.map((move, index) => (
-              <div className="last-move-entry" key={`${move.player}-${move.text}-${index}`}>
-                <div className="last-move-copy">
-                  <span className="last-move-label">{playerName(move.player)}</span>
-                  <span>{move.text}</span>
-                </div>
-                {move.playedCard && (
-                  <div className="last-move-played">
-                    <span>Played</span>
-                    <Card card={move.playedCard} mini staticCard />
-                  </div>
-                )}
-                {move.type === 'capture' && move.cards.length > 0 && (
-                  <div className="last-move-cards" aria-label="Cards taken from the table or opponent piles">
-                    {move.cards.slice(0, 6).map((card) => (
-                      <Card key={card.id} card={card} mini staticCard />
-                    ))}
-                    {move.cards.length > 6 && (
-                      <span className="more-cards">+{move.cards.length - 6}</span>
-                    )}
-                  </div>
-                )}
-              </div>
-            ))}
-          </div>
-        ) : (
-          <span className="last-move-placeholder">The last move will appear here.</span>
-        )}
-      </section>
-
       <section className="opponent-row" aria-label="Opponent area">
         <div className="opponent-seats">
           {game.scores.slice(1).map((score, index) => {

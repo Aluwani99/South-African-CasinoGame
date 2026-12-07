@@ -390,7 +390,7 @@ button:focus-visible { outline: 3px solid var(--gold-bright); outline-offset: 3p
 .south-africa-dot { width: 8px; height: 8px; border-radius: 50%; background: linear-gradient(135deg,var(--sa-green) 0 38%,var(--gold) 38% 60%,var(--red) 60%); }
 .game-stage {
   display: grid;
-  grid-template-rows: auto auto minmax(245px,1fr) auto auto;
+  grid-template-rows: auto minmax(245px,1fr) auto auto;
   gap: 13px;
   min-width: 0;
 }
@@ -434,6 +434,12 @@ button:focus-visible { outline: 3px solid var(--gold-bright); outline-offset: 3p
 .last-move-cards .card + .card { margin-left: -8px; }
 .last-move-played { display: grid; justify-items: center; gap: 2px; color: var(--gold-bright); font-size: 9px; text-transform: uppercase; letter-spacing: .08em; }
 .more-cards { margin-left: 6px; color: var(--gold-bright); font-size: 10px; font-weight: 800; }
+.player-rail .last-move { min-width: 0; padding: 9px; font-size: 10px; }
+.player-rail .last-move-entry { flex-direction: column; align-items: stretch; gap: 6px; min-height: 0; }
+.player-rail .last-move-copy { flex: none; overflow-wrap: anywhere; }
+.player-rail .last-move-played { grid-template-columns: auto auto; justify-items: start; align-items: center; }
+.player-rail .last-move-cards { flex-wrap: wrap; }
+.player-rail .last-move-cards .card.mini { width: 27px; height: 40px; }
 
 .opponent-row {
   display: flex; align-items: center; gap: 18px; min-height: 128px;
@@ -721,6 +727,10 @@ button:focus-visible { outline: 3px solid var(--gold-bright); outline-offset: 3p
   .player-rail { position: static; gap: 8px; padding: 10px 12px; }
   .rail-players { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px; }
   .rail-player { flex: 0 0 210px; }
+  .player-rail .last-move { max-height: 150px; }
+  .player-rail .last-move-entry { flex-direction: row; align-items: center; gap: 10px; }
+  .player-rail .last-move-copy { flex: 1; }
+  .player-rail .last-move-played { justify-items: center; }
   .rail-footer { display: none; }
   .player-row {
     grid-template-columns: minmax(0,1fr);
@@ -745,7 +755,7 @@ button:focus-visible { outline: 3px solid var(--gold-bright); outline-offset: 3p
   .player-rail { gap: 6px; padding: 8px 10px; }
   .rail-player { gap: 2px 6px; padding: 6px; }
   .rail-player .player-avatar { width: 38px; height: 38px; }
-  .game-stage { grid-template-rows: auto auto minmax(180px,1fr) auto auto; gap: 8px; }
+  .game-stage { grid-template-rows: auto minmax(180px,1fr) auto auto; gap: 8px; }
   .last-move { min-height: 42px; max-height: 72px; padding: 5px 8px; }
   .last-move-entry { min-height: 38px; }
   .opponent-row { min-height: 88px; }
@@ -818,7 +828,7 @@ button:focus-visible { outline: 3px solid var(--gold-bright); outline-offset: 3p
   .rail-player-copy span { font-size: 9px; }
   .rail-stats { font-size: 7px; }
   .rail-footer { display: none; }
-  .game-stage { grid-template-rows: auto auto minmax(190px,1fr) auto auto; gap: 9px; }
+  .game-stage { grid-template-rows: auto minmax(190px,1fr) auto auto; gap: 9px; }
   .opponent-row { flex-direction: column; align-items: stretch; gap: 7px; min-height: 0; padding: 6px 0 8px; }
   .opponent-seats { justify-content: flex-start; gap: 7px; overflow-x: auto; }
   .opponent-seat { flex: 0 0 min(78vw, 250px); grid-template-columns: minmax(0,1fr); gap: 3px 6px; padding: 6px 8px; }
