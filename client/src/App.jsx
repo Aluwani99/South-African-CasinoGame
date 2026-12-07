@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { api } from './api.js';
 
 const SUIT = { S: '♠', H: '♥', D: '♦', C: '♣' };
@@ -304,6 +304,16 @@ export default function App() {
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [showHints, setShowHints] = useState(true);
+  const [showRules, setShowRules] = useState(false);
+
+  useEffect(() => {
+    if (!showRules) return undefined;
+    const closeOnEscape = (event) => {
+      if (event.key === 'Escape') setShowRules(false);
+    };
+    window.addEventListener('keydown', closeOnEscape);
+    return () => window.removeEventListener('keydown', closeOnEscape);
+  }, [showRules]);
 
   const updateCareerProgress = (nextGame, isUndo) => {
     if (!nextGame || (isUndo ? !game?.summary : !nextGame.summary)) return;
@@ -500,6 +510,9 @@ export default function App() {
                 ? '13 cards'
                 : '10 cards'}</span>
           <span>First to {game.winScore}</span>
+          <button type="button" className="help-button" onClick={() => setShowRules(true)}>
+            <span aria-hidden="true">?</span> How to play
+          </button>
         </div>
       </header>
 
@@ -704,38 +717,48 @@ export default function App() {
           </div>
         </div>
 
-        <div className="action-panel">
-          <button
-            className="action primary"
-            disabled={!myTurn || busy}
-            onClick={() => play('capture')}
-            onDragOver={dragOverAction}
-            onDrop={(event) => dropToAction(event, 'capture')}
-          >
-            Capture
-          </button>
-          <button
-            className="action"
-            disabled={!myTurn || busy}
-            onClick={() => play('top')}
-            onDragOver={dragOverAction}
-            onDrop={(event) => dropToAction(event, 'top')}
-          >
-            TOP
-          </button>
-          <button
-            className="action"
-            disabled={!myTurn || busy}
-            onClick={() => play('build')}
-            onDragOver={dragOverAction}
-            onDrop={(event) => dropToAction(event, 'build')}
-          >
-            Build
-          </button>
-          <button className="action" disabled={!myTurn || busy} onClick={() => play('trail')}>
-            Drift
-          </button>
-        </div>
+        {game.phase === 'playing' && (
+          <div className="action-panel" role="group" aria-label="Choose your move">
+            <button
+              className="action primary"
+              disabled={!myTurn || busy}
+              title="Take matching cards from the table."
+              onClick={() => play('capture')}
+              onDragOver={dragOverAction}
+              onDrop={(event) => dropToAction(event, 'capture')}
+            >
+              <strong>Take cards</strong><small>Capture</small>
+            </button>
+            <button
+              className="action"
+              disabled={!myTurn || busy}
+              title="Stack a matching card onto a loose card or your own build."
+              onClick={() => play('top')}
+              onDragOver={dragOverAction}
+              onDrop={(event) => dropToAction(event, 'top')}
+            >
+              <strong>Stack card</strong><small>TOP</small>
+            </button>
+            <button
+              className="action"
+              disabled={!myTurn || busy}
+              title="Combine cards into a build you can capture later."
+              onClick={() => play('build')}
+              onDragOver={dragOverAction}
+              onDrop={(event) => dropToAction(event, 'build')}
+            >
+              <strong>Build a set</strong><small>Build</small>
+            </button>
+            <button
+              className="action"
+              disabled={!myTurn || busy}
+              title="Put one card on the table."
+              onClick={() => play('trail')}
+            >
+              <strong>Leave a card</strong><small>Drift</small>
+            </button>
+          </div>
+        )}
       </section>
 
       {error && <p className="error table-error" role="alert">{error}</p>}
@@ -745,6 +768,48 @@ export default function App() {
       </ol>
         </div>
       </div>
+
+      {showRules && (
+        <div
+          className="rules-overlay"
+          role="presentation"
+          onClick={(event) => {
+            if (event.target === event.currentTarget) setShowRules(false);
+          }}
+        >
+          <section className="rules-dialog" role="dialog" aria-modal="true" aria-labelledby="rules-title">
+            <header className="rules-header">
+              <div>
+                <span className="section-kicker">Quick guide</span>
+                <h2 id="rules-title">How to play Casino</h2>
+              </div>
+              <button
+                type="button"
+                className="rules-close"
+                aria-label="Close instructions"
+                autoFocus
+                onClick={() => setShowRules(false)}
+              >
+                ×
+              </button>
+            </header>
+            <p className="rules-intro">
+              Be the first to reach {game.winScore} points. Choose a card from your hand, then choose a move.
+              Number cards keep their value; an Ace is worth 1.
+            </p>
+            <ol className="rules-moves">
+              <li><strong>Take cards — Capture</strong><span>Match the card you play to a table card, or take a valid group with the same total. Matching exposed pile cards are collected too.</span></li>
+              <li><strong>Stack a card — TOP</strong><span>Place a matching card on a loose table card or your own build. Keep another card of that value in your hand.</span></li>
+              <li><strong>Build a set — Build</strong><span>Combine your card with table cards to make a value you can capture later. You can own one build at a time and must keep a matching card.</span></li>
+              <li><strong>Leave a card — Drift</strong><span>Put one card on the table without taking or building. During the first deal, a player with a build may drift only when no other legal move is available.</span></li>
+            </ol>
+            <div className="rules-footer">
+              <span>Tip: select a hand card to see move hints.</span>
+              <button type="button" className="primary" onClick={() => setShowRules(false)}>Back to game</button>
+            </div>
+          </section>
+        </div>
+      )}
 
       {game.phase !== 'playing' && (
         <section className="summary" role="dialog" aria-label="Round summary">
