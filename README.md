@@ -14,7 +14,7 @@ The client is deployed to GitHub Pages, while the Express API runs as a Render w
 
 1. In Render, create a Blueprint from this repository and deploy `render.yaml`. The API URL is `https://south-african-casinogame-aluwani99-api.onrender.com`.
 2. In GitHub, open **Settings → Pages** and set the source to **GitHub Actions**.
-3. The workflow deploys the client on pushes to `main`. If Pages was enabled after the first workflow run, rerun **Deploy to GitHub Pages** from the Actions tab.
+3. The **Casino CI / CD** workflow runs server tests and builds the client on pushes and pull requests to `main`. A successful push to `main` deploys the client. If Pages was enabled after the first workflow run, rerun **Casino CI / CD** from the Actions tab.
 
 The live client is served from `/South-African-CasinoGame/` and calls the Render API. Render's free service may sleep when idle, so the first game request can take a little longer. Games are held in memory and will be lost if the API restarts.
 
